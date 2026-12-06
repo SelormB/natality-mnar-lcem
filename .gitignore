@@ -1,0 +1,12 @@
+data/
+logs/
+*.rds
+*.zip
+*.tar.gz
+.Rhistory
+.RData
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
