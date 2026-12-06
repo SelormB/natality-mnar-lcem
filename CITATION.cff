@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite them as below."
+title: "Exponential tilting in latent-class multiple imputation: Missing-not-at-random sensitivity analysis for categorical data at census scale"
+type: software
+authors:
+  - family-names: Buaka
+    given-names: Selorm
+    affiliation: "University of Northern Colorado"
+    orcid: "https://orcid.org/0009-0005-3991-4859"
+repository-code: "https://github.com/SelormB/natality-mnar-lcem"
+date-released: 2026-12-05
+keywords:
+  - missing data
+  - missing not at random
+  - sensitivity analysis
+  - EM algorithm
+  - SQUAREM
+  - latent class analysis
+  - multiple imputation
+  - causal inference
+  - knowledge distillation
+  - natality data
