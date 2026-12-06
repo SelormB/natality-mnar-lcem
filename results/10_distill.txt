@@ -1,0 +1,75 @@
+singleton births: 35,973,416 (6,222,022 unique rows); very preterm 1.24%; test years 2024-2025: 7,028,756 births, 26.8% with a missing item
+teacher trained on 6,363,521 births (25% of 2016-2022), 300 trees
+teacher trained in 2 min
+training prevalence of very preterm birth: 1.247%; distilled score uses 17 terms
+test-year performance (2024-2025):
+                                     model                     subset  AUROC
+                                    <char>                     <char>  <num>
+       teacher (random forest, calibrated)            all test births 0.7098
+       teacher (random forest, calibrated) births with a missing item 0.7073
+                       plain (0/1 outcome)            all test births 0.6832
+                       plain (0/1 outcome) births with a missing item 0.6662
+                   distilled (soft labels)            all test births 0.6811
+                   distilled (soft labels) births with a missing item 0.6623
+                             class weights            all test births 0.6782
+                             class weights births with a missing item 0.6598
+               class weights + prior corr.            all test births 0.6782
+               class weights + prior corr. births with a missing item 0.6598
+    oversampling (x10 cases) + prior corr.            all test births 0.6807
+    oversampling (x10 cases) + prior corr. births with a missing item 0.6633
+ undersampling (10% of term) + prior corr.            all test births 0.6807
+ undersampling (10% of term) + prior corr. births with a missing item 0.6632
+  AUPRC  Brier    O/E cal. slope recall top 5% terms
+  <num>  <num>  <num>      <num>         <num> <num>
+ 0.0382 0.0120 0.9803     0.9820        0.2324    NA
+ 0.0514 0.0170 0.9695     0.9796        0.2118    NA
+ 0.0313 0.0121 0.9735     1.1848        0.1835    19
+ 0.0406 0.0172 1.2429     1.0800        0.1693    19
+ 0.0303 0.0121 0.9999     1.2438        0.1736    17
+ 0.0390 0.0172 1.2771     1.1272        0.1620    17
+ 0.0299 0.2262 0.0264     1.4215        0.1819    16
+ 0.0385 0.2496 0.0358     1.2822        0.1784    16
+ 0.0299 0.0121 0.9822     1.4215        0.1819    16
+ 0.0385 0.0172 1.2598     1.2822        0.1784    16
+ 0.0308 0.0121 0.9763     1.2390        0.1825    19
+ 0.0401 0.0172 1.2548     1.1245        0.1674    19
+ 0.0308 0.0121 0.9761     1.2398        0.1825    19
+ 0.0400 0.0172 1.2542     1.1257        0.1678    19
+differences vs the plain score (paired bootstrap, 200 replicates; positive = better than plain):
+                                     model AUROC diff AUROC_lo AUROC_hi
+                                    <char>      <num>    <num>    <num>
+       teacher (random forest, calibrated)     0.0266   0.0240   0.0293
+                   distilled (soft labels)    -0.0021  -0.0028  -0.0012
+                             class weights    -0.0050  -0.0059  -0.0039
+               class weights + prior corr.    -0.0050  -0.0059  -0.0039
+    oversampling (x10 cases) + prior corr.    -0.0025  -0.0028  -0.0022
+ undersampling (10% of term) + prior corr.    -0.0025  -0.0027  -0.0022
+ AUPRC diff AUPRC_lo AUPRC_hi
+      <num>    <num>    <num>
+     0.0069   0.0065   0.0075
+    -0.0010  -0.0011  -0.0009
+    -0.0013  -0.0015  -0.0012
+    -0.0013  -0.0015  -0.0012
+    -0.0005  -0.0005  -0.0004
+    -0.0005  -0.0005  -0.0004
+the distilled score (log-odds per term; categories not listed are the reference or were dropped by the lasso):
+        term log_odds
+      <char>    <num>
+ (Intercept)   -3.106
+       race1   -0.111
+       race2    0.445
+      meduc4   -0.040
+    married1    0.052
+    married2   -0.056
+       fage2   -0.045
+      feduc4   -0.121
+     parity1    0.248
+    precare1   -0.071
+        smk1   -0.132
+        bmi2   -0.074
+      pdiab2    0.393
+      phype1   -0.162
+      phype2    0.609
+     ppterm1   -1.102
+     ppterm2    0.047
+      inftr2    0.040

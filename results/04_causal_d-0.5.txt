@@ -1,0 +1,11 @@
+patterns kept (pre-pregnancy smokers or smoking unknown): 804,251, births 2,365,008
+delta = -0.5 done (10 imputations)
+Effect of quitting smoking by the first trimester (vs continuing) among pre-pregnancy smokers:
+                    method delta      outcome    births risk quit
+                    <char> <num>       <char>    <char>     <num>
+ EM imputation (MNAR tilt)  -0.5      preterm 2,365,008    0.0991
+ EM imputation (MNAR tilt)  -0.5 very preterm 2,365,008    0.0153
+ risk continued                RD (95% CI)          RR (95% CI) E-value   FMI
+          <num>                     <char>               <char>   <num> <num>
+         0.1281 -0.0290 (-0.0302, -0.0279) 0.773 (0.765, 0.782)    1.91 0.108
+         0.0203 -0.0050 (-0.0055, -0.0044) 0.754 (0.729, 0.780)    1.98 0.313

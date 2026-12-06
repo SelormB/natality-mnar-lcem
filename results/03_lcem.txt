@@ -1,0 +1,38 @@
+singleton births: 36,003,338
+missing share by item: age 0.00%, race 0.93%, meduc 1.53%, married 10.34%, fage 11.11%, feduc 13.46%, parity 0.19%, precare 2.21%, wic 1.31%, smk 0.47%, bmi 2.28%, payer 0.73%, pdiab 0.17%, phype 0.17%, ppterm 0.17%, inftr 0.17%, gest 0.08%
+unique patterns (all births): 2,974,795
+unique patterns (subsample of 5e+05 births): 183,503
+gestation level 1: 447,656 births, 209,390 patterns; BIC picks K = 30 (largest K tried); full fit loglik -4969580.5 in 7 SQUAREM iterations (86s); plain EM afterwards changes it by 0.0422 (monotone TRUE)
+gestation level 2: 2,603,706 births, 642,961 patterns; BIC picks K = 30 (largest K tried); full fit loglik -28625845.2 in 78 SQUAREM iterations (3115s); plain EM afterwards changes it by 0.278 (monotone TRUE)
+gestation level 3: 32,922,054 births, 2,122,444 patterns; BIC picks K = 30 (largest K tried); full fit loglik -337856847.0 in 74 SQUAREM iterations (9589s); plain EM afterwards changes it by 1.98 (monotone TRUE)
+choice of K by gestation level (subsamples):
+     gest     K   loglik  npar      AIC      BIC loglik_spread_over_starts
+    <int> <int>    <num> <num>    <num>    <num>                     <num>
+ 1:     1     8 -5059112   367 10118958 10122999              2.402858e+02
+ 2:     1    12 -5023045   551 10047191 10053259              3.714192e+03
+ 3:     1    16 -5002231   735 10005932 10014026              1.602165e+03
+ 4:     1    20 -4987860   919  9977557  9987677              1.523580e+03
+ 5:     1    25 -4976864  1149  9956027  9968679              6.115118e+02
+ 6:     1    30 -4969584  1379  9941925  9957111              2.975282e+02
+ 7:     2     8 -5596089   367 11192911 11196993              2.835859e+03
+ 8:     2    12 -5556469   551 11114041 11120169              2.551675e+03
+ 9:     2    16 -5533088   735 11067646 11075821              1.077689e+03
+10:     2    20 -5516898   919 11035635 11045856              1.375343e+03
+11:     2    25 -5503583  1149 11009463 11022243              1.400803e+03
+12:     2    30 -5495826  1379 10994411 11009749              4.012345e+02
+13:     3     8 -5215612   367 10431958 10436040              6.904197e-03
+14:     3    12 -5179047   551 10359197 10365325              7.775013e+02
+15:     3    16 -5159231   735 10319933 10328108              2.015538e+03
+16:     3    20 -5145709   919 10293256 10303478              9.119390e+02
+17:     3    25 -5136413  1149 10275124 10287903              1.244031e+02
+18:     3    30 -5129687  1379 10262132 10277469              8.538209e+01
+EM vs SQUAREM vs BFGS (K = 5, subsample):
+   start       method   loglik iterations  seconds   em_rate
+   <int>       <char>    <num>      <num>    <num>     <num>
+1:     1           EM -5479165        148  119.412 0.9575261
+2:     1      SQUAREM -5479164         29   70.347        NA
+3:     1 BFGS (optim) -5553723       2261 1937.722        NA
+4:     2           EM -5475738         72   68.016 0.7629807
+5:     2      SQUAREM -5475737         18   50.346        NA
+6:     2 BFGS (optim) -5484763       3269 3138.767        NA
+EM linear rate (largest fraction of missing information), median over starts: 0.860

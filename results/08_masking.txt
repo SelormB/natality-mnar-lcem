@@ -1,0 +1,164 @@
+births available: 35,973,416; items validated: bmi, precare, meduc, feduc, fage, wic, payer, smk, race; masked births per item and scheme: up to 2e+05
+bmi done (MICE model fitted in 45 s on 299,274 births)
+precare done (MICE model fitted in 29 s on 299,843 births)
+meduc done (MICE model fitted in 47 s on 299,632 births)
+feduc done (MICE model fitted in 42 s on 300,768 births)
+fage done (MICE model fitted in 26 s on 299,259 births)
+wic done (MICE model fitted in 10 s on 299,673 births)
+payer done (MICE model fitted in 48 s on 299,918 births)
+smk done (MICE model fitted in 124 s on 299,835 births)
+race done (MICE model fitted in 122 s on 300,721 births)
+Masking validation (lower Brier / log loss / TV distance = better; TV distance = how far the predicted distribution
+of the hidden values is from their true distribution):
+    item    scheme                              method  masked accuracy  brier
+  <char>    <char>                              <char>  <char>    <num>  <num>
+     bmi    random         overall distribution (mode) 199,235    0.399 0.6764
+     bmi    random              within gestation level 199,235    0.400 0.6758
+     bmi    random                     latent-class EM 199,235    0.446 0.6498
+     bmi    random MICE model (multinomial regression) 199,235    0.452 0.6454
+     bmi realistic         overall distribution (mode) 200,447    0.383 0.6810
+     bmi realistic              within gestation level 200,447    0.386 0.6796
+     bmi realistic                     latent-class EM 200,447    0.437 0.6547
+     bmi realistic MICE model (multinomial regression) 200,447    0.445 0.6502
+ precare    random         overall distribution (mode) 200,904    0.770 0.3755
+ precare    random              within gestation level 200,904    0.770 0.3754
+ precare    random                     latent-class EM 200,904    0.771 0.3541
+ precare    random MICE model (multinomial regression) 200,904    0.771 0.3480
+ precare realistic         overall distribution (mode) 200,082    0.742 0.4118
+ precare realistic              within gestation level 200,082    0.742 0.4114
+ precare realistic                     latent-class EM 200,082    0.743 0.3902
+ precare realistic MICE model (multinomial regression) 200,082    0.743 0.3831
+   meduc    random         overall distribution (mode) 199,806    0.343 0.7239
+   meduc    random              within gestation level 199,806    0.345 0.7233
+   meduc    random                     latent-class EM 199,806    0.596 0.5144
+   meduc    random MICE model (multinomial regression) 199,806    0.609 0.5046
+   meduc realistic         overall distribution (mode) 199,551    0.262 0.7461
+   meduc realistic              within gestation level 199,551    0.287 0.7431
+   meduc realistic                     latent-class EM 199,551    0.570 0.5431
+   meduc realistic MICE model (multinomial regression) 199,551    0.587 0.5325
+   feduc    random         overall distribution (mode) 200,070    0.320 0.7259
+   feduc    random              within gestation level 200,070    0.327 0.7253
+   feduc    random                     latent-class EM 200,070    0.593 0.5344
+   feduc    random MICE model (multinomial regression) 200,070    0.603 0.5265
+   feduc realistic         overall distribution (mode) 200,459    0.252 0.7388
+   feduc realistic              within gestation level 200,459    0.286 0.7363
+   feduc realistic                     latent-class EM 200,459    0.580 0.5480
+   feduc realistic MICE model (multinomial regression) 200,459    0.591 0.5392
+    fage    random         overall distribution (mode) 199,840    0.534 0.5875
+    fage    random              within gestation level 199,840    0.534 0.5874
+    fage    random                     latent-class EM 199,840    0.712 0.3904
+    fage    random MICE model (multinomial regression) 199,840    0.719 0.3847
+    fage realistic         overall distribution (mode) 200,493    0.526 0.6009
+    fage realistic              within gestation level 200,493    0.526 0.6006
+    fage realistic                     latent-class EM 200,493    0.699 0.4042
+    fage realistic MICE model (multinomial regression) 200,493    0.707 0.3976
+     wic    random         overall distribution (mode) 199,821    0.666 0.4449
+     wic    random              within gestation level 199,821    0.666 0.4448
+     wic    random                     latent-class EM 199,821    0.773 0.2953
+     wic    random MICE model (multinomial regression) 199,821    0.778 0.2952
+     wic realistic         overall distribution (mode) 199,453    0.577 0.5035
+     wic realistic              within gestation level 199,453    0.577 0.5023
+     wic realistic                     latent-class EM 199,453    0.728 0.3482
+     wic realistic MICE model (multinomial regression) 199,453    0.731 0.3476
+   payer    random         overall distribution (mode) 199,792    0.505 0.5695
+   payer    random              within gestation level 199,792    0.508 0.5688
+   payer    random                     latent-class EM 199,792    0.765 0.3530
+   payer    random MICE model (multinomial regression) 199,792    0.763 0.3524
+   payer realistic         overall distribution (mode) 199,760    0.351 0.5784
+   payer realistic              within gestation level 199,760    0.418 0.5722
+   payer realistic                     latent-class EM 199,760    0.787 0.3272
+   payer realistic MICE model (multinomial regression) 199,760    0.777 0.3324
+     smk    random         overall distribution (mode) 200,362    0.939 0.1178
+     smk    random              within gestation level 200,362    0.939 0.1177
+     smk    random                     latent-class EM 200,362    0.938 0.1076
+     smk    random MICE model (multinomial regression) 200,362    0.939 0.1060
+     smk realistic         overall distribution (mode) 200,541    0.921 0.1500
+     smk realistic              within gestation level 200,541    0.921 0.1497
+     smk realistic                     latent-class EM 200,541    0.921 0.1353
+     smk realistic MICE model (multinomial regression) 200,541    0.921 0.1335
+    race    random         overall distribution (mode) 199,936    0.511 0.6514
+    race    random              within gestation level 199,936    0.511 0.6503
+    race    random                     latent-class EM 199,936    0.575 0.5630
+    race    random MICE model (multinomial regression) 199,936    0.594 0.5419
+    race realistic         overall distribution (mode) 200,004    0.459 0.6819
+    race realistic              within gestation level 200,004    0.459 0.6792
+    race realistic                     latent-class EM 200,004    0.541 0.5885
+    race realistic MICE model (multinomial regression) 200,004    0.567 0.5654
+    item    scheme                              method  masked accuracy  brier
+  <char>    <char>                              <char>  <char>    <num>  <num>
+ logloss TV distance Brier better than mode %
+   <num>       <num>                    <num>
+  1.1866      0.0023                      0.0
+  1.1857      0.0022                      0.1
+  1.1423      0.0023                      3.9
+  1.1342      0.0014                      4.6
+  1.1972      0.0208                      0.0
+  1.1949      0.0128                      0.2
+  1.1527      0.0022                      3.9
+  1.1448      0.0029                      4.5
+  0.6764      0.0006                      0.0
+  0.6758      0.0007                      0.0
+  0.6359      0.0006                      5.7
+  0.6235      0.0023                      7.3
+  0.7299      0.0276                      0.0
+  0.7284      0.0251                      0.1
+  0.6896      0.0010                      5.3
+  0.6763      0.0010                      7.0
+  1.3279      0.0023                      0.0
+  1.3268      0.0023                      0.1
+  0.9111      0.0018                     28.9
+  0.8950      0.0014                     30.3
+  1.3744      0.0831                      0.0
+  1.3688      0.0741                      0.4
+  0.9606      0.0019                     27.2
+  0.9433      0.0009                     28.6
+  1.3316      0.0017                      0.0
+  1.3307      0.0017                      0.1
+  0.9548      0.0019                     26.4
+  0.9420      0.0019                     27.5
+  1.3627      0.0760                      0.0
+  1.3581      0.0689                      0.3
+  0.9779      0.0019                     25.8
+  0.9640      0.0017                     27.0
+  0.9726      0.0011                      0.0
+  0.9724      0.0011                      0.0
+  0.6297      0.0005                     33.6
+  0.6219      0.0011                     34.5
+  0.9993      0.0254                      0.0
+  0.9988      0.0245                      0.0
+  0.6544      0.0009                     32.7
+  0.6460      0.0024                     33.8
+  0.6370      0.0015                      0.0
+  0.6369      0.0015                      0.0
+  0.4421      0.0009                     33.6
+  0.4450      0.0005                     33.7
+  0.6978      0.0875                      0.0
+  0.6966      0.0844                      0.2
+  0.5102      0.0081                     30.8
+  0.5114      0.0002                     31.0
+  0.9670      0.0007                      0.0
+  0.9662      0.0007                      0.1
+  0.6757      0.0005                     38.0
+  0.6727      0.0009                     38.1
+  0.9388      0.1783                      0.0
+  0.9317      0.1704                      1.1
+  0.6264      0.0982                     43.4
+  0.6248      0.0994                     42.5
+  0.3230      0.0011                      0.0
+  0.3223      0.0011                      0.1
+  0.2704      0.0008                      8.7
+  0.2649      0.0010                     10.1
+  0.3936      0.0168                      0.0
+  0.3916      0.0137                      0.2
+  0.3295      0.0019                      9.8
+  0.3243      0.0008                     11.0
+  1.2817      0.0011                      0.0
+  1.2797      0.0011                      0.2
+  1.1078      0.0016                     13.6
+  1.0677      0.0014                     16.8
+  1.3290      0.0609                      0.0
+  1.3235      0.0527                      0.4
+  1.1495      0.0035                     13.7
+  1.1065      0.0010                     17.1
+ logloss TV distance Brier better than mode %
+   <num>       <num>                    <num>

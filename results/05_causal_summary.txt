@@ -1,0 +1,35 @@
+Effect of quitting smoking by the first trimester vs continuing, pre-pregnancy smokers, singleton births 2016-2025
+      outcome                    method delta    births risk quit
+       <char>                    <char> <num>    <char>     <num>
+      preterm EM imputation (MNAR tilt)  -1.0 2,365,008    0.1003
+      preterm EM imputation (MNAR tilt)  -0.5 2,365,008    0.0991
+      preterm       EM imputation (MAR)   0.0 2,365,008    0.0982
+      preterm EM imputation (MNAR tilt)   0.5 2,365,008    0.0979
+      preterm EM imputation (MNAR tilt)   1.0 2,365,008    0.0978
+      preterm EM imputation (MNAR tilt)   2.0 2,365,008    0.0982
+      preterm             complete case    NA 1,420,850    0.0860
+ very preterm EM imputation (MNAR tilt)  -1.0 2,365,008    0.0157
+ very preterm EM imputation (MNAR tilt)  -0.5 2,365,008    0.0153
+ very preterm       EM imputation (MAR)   0.0 2,365,008    0.0149
+ very preterm EM imputation (MNAR tilt)   0.5 2,365,008    0.0147
+ very preterm EM imputation (MNAR tilt)   1.0 2,365,008    0.0146
+ very preterm EM imputation (MNAR tilt)   2.0 2,365,008    0.0145
+ very preterm             complete case    NA 1,420,850    0.0110
+ risk continued                RD (95% CI)          RR (95% CI) E-value   FMI
+          <num>                     <char>               <char>   <num> <num>
+         0.1282 -0.0279 (-0.0290, -0.0267) 0.783 (0.774, 0.791)    1.87 0.093
+         0.1281 -0.0290 (-0.0302, -0.0279) 0.773 (0.765, 0.782)    1.91 0.108
+         0.1278 -0.0296 (-0.0308, -0.0285) 0.768 (0.760, 0.777)    1.93 0.105
+         0.1275 -0.0295 (-0.0307, -0.0284) 0.768 (0.760, 0.777)    1.93 0.037
+         0.1272 -0.0294 (-0.0306, -0.0282) 0.769 (0.760, 0.778)    1.93 0.050
+         0.1270 -0.0289 (-0.0300, -0.0277) 0.773 (0.764, 0.782)    1.91 0.026
+         0.1094 -0.0235 (-0.0247, -0.0222) 0.786 (0.775, 0.796)    1.86 0.000
+         0.0202 -0.0045 (-0.0050, -0.0040) 0.778 (0.756, 0.802)    1.89 0.150
+         0.0203 -0.0050 (-0.0055, -0.0044) 0.754 (0.729, 0.780)    1.98 0.313
+         0.0203 -0.0054 (-0.0059, -0.0049) 0.734 (0.711, 0.757)    2.07 0.127
+         0.0203 -0.0056 (-0.0061, -0.0051) 0.724 (0.701, 0.747)    2.11 0.096
+         0.0202 -0.0057 (-0.0061, -0.0052) 0.720 (0.698, 0.743)    2.12 0.029
+         0.0202 -0.0056 (-0.0061, -0.0051) 0.721 (0.698, 0.744)    2.12 0.061
+         0.0153 -0.0043 (-0.0048, -0.0038) 0.718 (0.689, 0.748)    2.13 0.000
+preterm: conclusion holds across delta -1 to 2
+very preterm: conclusion holds across delta -1 to 2

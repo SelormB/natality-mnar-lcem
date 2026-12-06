@@ -1,0 +1,72 @@
+births read: 37,209,272 (2016-2025)
+
+missing % by item, all years:
+  feduc       13.50%
+  fracehisp   13.32%
+  fagecomb    11.14%
+  dmar        10.31%
+  wtgain       2.99%
+  bmi          2.29%
+  previs       2.24%
+  precare      2.23%
+  pwgt_r       2.00%
+  meduc        1.54%
+  wic          1.31%
+  mracehisp    0.94%
+  cig_3        0.85%
+  pay_rec      0.72%
+  m_ht_in      0.57%
+  cig_0        0.46%
+  cig_2        0.45%
+  cig_1        0.45%
+  tbo_rec      0.44%
+  priorlive    0.19%
+  rf_pdiab     0.17%
+  rf_gdiab     0.17%
+  rf_phype     0.17%
+  rf_ghype     0.17%
+  rf_ppterm    0.17%
+  rf_inftr     0.17%
+  dbwt         0.09%
+  oegest       0.08%
+  mager        0.00%
+
+preterm birth rate when the item is missing vs reported:
+  feduc      missing  13.50%  preterm 0.140 vs 0.096 (ratio 1.46)
+  fracehisp  missing  13.32%  preterm 0.140 vs 0.096 (ratio 1.45)
+  fagecomb   missing  11.14%  preterm 0.145 vs 0.097 (ratio 1.50)
+  dmar       missing  10.31%  preterm 0.089 vs 0.104 (ratio 0.86)
+  wtgain     missing   2.99%  preterm 0.153 vs 0.101 (ratio 1.53)
+  bmi        missing   2.29%  preterm 0.152 vs 0.101 (ratio 1.51)
+  previs     missing   2.24%  preterm 0.172 vs 0.101 (ratio 1.72)
+  precare    missing   2.23%  preterm 0.176 vs 0.100 (ratio 1.75)
+  pwgt_r     missing   2.00%  preterm 0.160 vs 0.101 (ratio 1.58)
+  meduc      missing   1.54%  preterm 0.129 vs 0.102 (ratio 1.27)
+  wic        missing   1.31%  preterm 0.123 vs 0.102 (ratio 1.21)
+  mracehisp  missing   0.94%  preterm 0.118 vs 0.102 (ratio 1.15)
+  cig_3      missing   0.85%  preterm 0.560 vs 0.098 (ratio 5.70)
+  pay_rec    missing   0.72%  preterm 0.112 vs 0.102 (ratio 1.09)
+  m_ht_in    missing   0.57%  preterm 0.125 vs 0.102 (ratio 1.23)
+  cig_0      missing   0.46%  preterm 0.155 vs 0.102 (ratio 1.52)
+  cig_2      missing   0.45%  preterm 0.157 vs 0.102 (ratio 1.54)
+  cig_1      missing   0.45%  preterm 0.156 vs 0.102 (ratio 1.53)
+  tbo_rec    missing   0.44%  preterm 0.134 vs 0.102 (ratio 1.32)
+  priorlive  missing   0.19%  preterm 0.151 vs 0.102 (ratio 1.48)
+  rf_pdiab   missing   0.17%  preterm 0.146 vs 0.102 (ratio 1.43)
+  rf_gdiab   missing   0.17%  preterm 0.146 vs 0.102 (ratio 1.43)
+  rf_phype   missing   0.17%  preterm 0.146 vs 0.102 (ratio 1.43)
+  rf_ghype   missing   0.17%  preterm 0.146 vs 0.102 (ratio 1.43)
+  rf_ppterm  missing   0.17%  preterm 0.146 vs 0.102 (ratio 1.43)
+  rf_inftr   missing   0.17%  preterm 0.146 vs 0.102 (ratio 1.43)
+
+441 distinct missingness patterns over 9 key items; complete on all: 81.57%
+
+odds ratio of preterm birth for 'item missing', adjusted for age, race/ethnicity, year, plurality (2M sample):
+  meduc      1.26 (1.21-1.31)
+  feduc      1.46 (1.44-1.48)
+  fagecomb   1.50 (1.48-1.53)
+  wic        1.23 (1.18-1.28)
+  cig_0      1.60 (1.50-1.70)
+  bmi        1.59 (1.55-1.64)
+  precare    1.92 (1.87-1.97)
+  pay_rec    1.15 (1.09-1.22)
