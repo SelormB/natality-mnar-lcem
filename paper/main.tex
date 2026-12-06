@@ -2,7 +2,7 @@
 \usepackage{mathptmx}
 \usepackage{setspace}\onehalfspacing
 \usepackage{etoolbox}\AtBeginEnvironment{table}{\singlespacing}\AtBeginEnvironment{figure}{\singlespacing}
-\usepackage{listings}
+\usepackage[T1]{fontenc}\usepackage{listings}
 \usepackage{enumitem}\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,showstringspaces=false}
 \usepackage[margin=1in]{geometry}
@@ -261,5 +261,5 @@ This paper started with a practical question: when items on national birth recor
 \appendix
 \section*{Appendix: core R code}
 The latent-class EM on compressed patterns, the SQUAREM accelerator and the tilted imputation (file \texttt{R/lcem.R}; the full pipeline, simulation and Slurm scripts are in the repository).
-\lstinputlisting[language=R,linerange={26-55,72-89,127-161}]{code/lcem.R}
+\lstinputlisting[language=R,linerange={26-54,72-89,127-161}]{code/lcem.R}
 \end{document}
