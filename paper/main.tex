@@ -34,14 +34,14 @@ Item nonresponse on administrative records is rarely ignorable, yet sensitivity 
 \section{Introduction}
 Birth certificates are among the largest and most used health data sources in the United States, and many of their items are incomplete. In the 2016--2025 natality files, father's age and education are missing on 11--14\% of records, pre-pregnancy body mass index (BMI) on 2.3\%, the month prenatal care began on 2.2\%, and only 81.6\% of births are complete on nine key items. Missingness is not innocuous: after adjustment for maternal characteristics, a missing item is associated with 1.15 to 1.92 times higher odds of preterm birth (Figure~\ref{fig:miss}). Any analysis that drops or naively fills incomplete records therefore risks bias, and the bias may be worse when the probability of a blank depends on the value that would have been written, for example when heavier smokers leave the smoking section empty. Such data are missing not at random (MNAR), and the MNAR mechanism cannot be identified from the observed data \citep{littlerubin2019}. The accepted response is a sensitivity analysis: specify a family of departures from missing at random (MAR) indexed by an interpretable parameter, and report how conclusions change across it \citep{scharfstein1999}.
 
-Latent-class (finite-mixture) models are attractive imputation engines for many categorical items, because a mixture of product-multinomial distributions can approximate any joint distribution given enough classes \citep{vermunt2008,si2013} and is generically identifiable \citep{allman2009}. Chained equations \citep[MICE;][]{vanbuuren2011} are the standard alternative and can be extended to MNAR through offsets \citep{tompsett2018}. Neither has been examined for MNAR sensitivity analysis on tens of millions of records, where computing cost, congeniality between imputation and analysis models \citep{meng1994} and the exact form of the MNAR adjustment all matter.
+Latent-class (finite-mixture) models are attractive imputation engines for many categorical items, because a mixture of product-multinomial distributions can approximate any joint distribution given enough classes \citep{vermunt2008,si2013}. Chained equations \citep[MICE;][]{vanbuuren2011} are the standard alternative and can be extended to MNAR through offsets \citep{tompsett2018}. Neither has been examined for MNAR sensitivity analysis on tens of millions of records, where computing cost, congeniality between imputation and analysis models \citep{meng1994} and the exact form of the MNAR adjustment all matter. Latent-variable models for nonignorable categorical data are not new: \citet{jung2011} proposed a latent class selection model in which missingness depends on a latent variable measured by the missingness indicators, \citet{sadinle2017} defined an itemwise conditionally independent nonresponse mechanism with sensitivity analysis, and Bayesian mixture models with sensitivity parameters are reviewed by \citet{linero2018}. These approaches are fitted by EM on individual records or by Markov chain Monte Carlo, and none has been applied to a national registry.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.85\textwidth]{figures/fig1_missingness.pdf}
 \caption{Item missingness on 2016--2025 birth certificates (A) and adjusted odds ratio of preterm birth for a missing versus a reported item (B).}\label{fig:miss}
 \end{figure}
 
-This paper derives the correct form of an MNAR tilt in latent-class imputation, makes it fast enough for a national registry, and tests it against complete-case analysis and MICE in simulation and on real births. It asks four research questions:
+This paper extends latent-class multiple imputation to MNAR sensitivity analysis at registry scale. Its contributions are a direct odds-ratio tilt with an explicit class-reweighting step, outcome-stratified fitting for congeniality, a computational recipe for tens of millions of records, and a comparison with complete-case analysis and MICE under known truth and on real births. It asks four research questions:
 \begin{enumerate}
 \item[RQ1.] What is the correct form of an MNAR exponential tilt inside a latent-class imputation model, and what does its sensitivity parameter $\delta$ mean?
 \item[RQ2.] Can such a model be fitted to tens of millions of records, and how do EM, SQUAREM and direct optimisation compare computationally?
@@ -106,13 +106,13 @@ Tilting only the imputed item, with the class posterior left at its MAR value, i
 \end{remark}
 
 \subsection{Multiple imputation and causal estimation}
-Each of $M=10$ imputations refits the stratified model to a Poisson bootstrap of the pattern counts, to carry parameter uncertainty \citep{rubin1987}, and draws each missing item from its tilted distribution given the record's sampled class. Among pre-pregnancy smokers we estimate the risk difference (RD) and risk ratio (RR) of preterm birth for quitting by the first trimester versus continuing, by augmented inverse-probability weighting \citep{robins1994} with five-fold cross-fitting \citep{chernozhukov2018} and random-forest nuisance models \citep{wright2017}, combine imputations by Rubin's rules, and report E-values \citep{vanderweele2017}. A common $\delta\in\{-1,-0.5,0,0.5,1,2\}$ is applied to smoking, BMI and prenatal care.
+Each of $M=10$ imputations refits the stratified model to a Poisson bootstrap of the pattern counts, to carry parameter uncertainty \citep{rubin1987}, and draws each missing item from its tilted distribution given the record's sampled class. Among pre-pregnancy smokers we estimate the risk difference (RD) and risk ratio (RR) of preterm birth for quitting by the first trimester versus continuing, by augmented inverse-probability weighting \citep{robins1994} with five-fold cross-fitting \citep{chernozhukov2018} and random-forest nuisance models (R package \texttt{ranger}), combine imputations by Rubin's rules, and report E-values \citep{vanderweele2017}. A common $\delta\in\{-1,-0.5,0,0.5,1,2\}$ is applied to smoking, BMI and prenatal care.
 
 \subsection{Expected challenges}
 Three challenges shaped the design: the MNAR mechanism cannot be learned from the data, so $\delta$ is varied rather than estimated; a joint model for seventeen items on 36 million records is computationally heavy and has local optima, which pattern compression, SQUAREM and several random starts address; and an imputation model that ignores the outcome attenuates the effect being estimated, which outcome stratification removes.
 
 \section{Simulation Study}\label{sec:sim}
-\paragraph{Design.} Each replicate generates $N=100{,}000$ synthetic births from three latent classes with ten categorical items (age, race, education, parity, BMI, prenatal care, payer, prior preterm birth, a five-level smoking item and a three-level gestational outcome). Quitting depends on education, heavy smoking, payer and late care; preterm birth depends on payer, education, BMI, care, prior preterm birth and heavy smoking, with a log-odds effect of quitting of $-0.35$. Confounding runs only through recorded items, so the full-data estimate is unbiased; the true RD among smokers is $-0.03797$. Missingness on education, BMI, care and smoking is imposed at the real rates ($\times1$) or ten times higher ($\times10$) under MCAR, MAR (on payer and the outcome), MNAR on each item's own value (MNAR-cov, $\delta=1$) and MNAR in smoking (MNAR-smoking: $\delta=1$ plus dependence on preterm birth). We compare the full data (oracle), complete case, MICE with polytomous regression \citep{vanbuuren2011}, and the latent-class imputation with $\delta=0$ and with the true $\delta$ ($M=5$; $K_y$ by BIC in $\{2,3,4\}$), all on the same data sets, with 200 replicates per scenario and seed 100 as the base.
+\paragraph{Design.} Each replicate generates $N=100{,}000$ synthetic births from three latent classes with ten categorical items (age, race, education, parity, BMI, prenatal care, payer, prior preterm birth, a five-level smoking item and a three-level gestational outcome). Quitting depends on education, heavy smoking, payer and late care; preterm birth depends on payer, education, BMI, care, prior preterm birth and heavy smoking, with a log-odds effect of quitting of $-0.35$. Confounding runs only through recorded items, so the full-data estimate is unbiased; the true RD among smokers is $-0.03797$. Missingness on education, BMI, care and smoking is imposed at the real rates ($\times1$) or ten times higher ($\times10$) under MCAR, MAR (on payer and the outcome), MNAR on each item's own value (MNAR-cov, $\delta=1$) and MNAR in smoking (MNAR-smoking: $\delta=1$ plus dependence on preterm birth). We compare the full data (oracle), complete case, MICE with polytomous regression \citep{vanbuuren2011}, and the latent-class imputation with $\delta=0$ and with the true $\delta$ ($M=5$; $K_y$ by BIC in $\{2,3,4\}$), all on the same data sets, with 200 replicates per scenario and seed 100 as the base. With 200 replicates the Monte Carlo standard error is about 0.5 per 1000 for bias and 1.5 percentage points for coverage, small relative to the differences of interest \citep{morris2019}.
 
 \paragraph{Results.} Table~\ref{tab:sim} and Figure~\ref{fig:sim} summarise bias and coverage. The oracle was unbiased in every scenario (coverage $0.925$--$0.975$). Under MAR with heavy missingness, complete-case analysis was biased ($+11.0$ per 1000, coverage $0.75$), while MICE and both latent-class versions were not. MICE and the MAR latent-class imputation agreed to within $0.7$ per 1000 in every scenario. Under MNAR in smoking, both MAR methods retained roughly half of the complete-case bias at $\times10$ ($+10.3$ and $+9.6$; coverage $0.715$ and $0.72$), and only the tilted imputation with the true $\delta$ restored nominal coverage ($0.945$). Mean computing time per replicate was 75 seconds for the latent-class procedure (fit plus imputation for both $\delta$ values) and 1038 seconds for MICE, a ratio of 13.9.
 
@@ -213,7 +213,7 @@ Very preterm & Complete case & -- & $-0.0043$ ($-0.0048$, $-0.0038$) & 0.718 (0.
 \end{figure}
 
 \subsection{Secondary analysis: compact risk scores}
-We also asked whether a short risk score for very preterm birth (1.24\%) could inherit a random forest's accuracy through knowledge distillation \citep{hinton2015}, and whether class-imbalance corrections help \citep{king2001}. Lasso scores with at most 20 terms \citep{friedman2010} were trained on 2016--2023 births and tested on 7,028,756 births from 2024--2025. The forest reached AUROC 0.710 and the plain lasso 0.683; the distilled score (0.681), class weights (0.678) and resampling (0.681) were all slightly worse than the plain lasso, with paired-bootstrap intervals excluding zero. Class weights also predicted more than 30 times too many cases until an intercept correction restored calibration. Among the 26.8\% of test births with a missing item, every compact score under-predicted risk by about 25\% while the forest did not, another sign that missingness itself carries information.
+We also asked whether a short risk score for very preterm birth (1.24\%) could inherit a random forest's accuracy through knowledge distillation \citep{hinton2015}, and whether class-imbalance corrections help. Lasso scores with at most 20 terms (\texttt{glmnet}) were trained on 2016--2023 births and tested on 7,028,756 births from 2024--2025. The forest reached AUROC 0.710 and the plain lasso 0.683; the distilled score (0.681), class weights (0.678) and resampling (0.681) were all slightly worse than the plain lasso, with paired-bootstrap intervals excluding zero. Class weights also predicted more than 30 times too many cases until an intercept correction restored calibration. Among the 26.8\% of test births with a missing item, every compact score under-predicted risk by about 25\% while the forest did not, another sign that missingness itself carries information (Appendix~A, Table~\ref{tab:kdfull} and Figure~\ref{fig:kd}).
 
 \section{Conclusion and Limitations}
 This paper started with a practical question: when items on national birth records are missing for reasons tied to their own values, can a sensitivity analysis be run at the scale of the whole registry, and does it change what we conclude about quitting smoking during pregnancy?
@@ -232,21 +232,22 @@ This paper started with a practical question: when items on national birth recor
 
 \paragraph{Specific open questions.} How large is $\delta$ for smoking on US birth certificates when reports are compared with biomarker or medical-record validation data? Does re-running EM under each $\delta$ remove the residual bias without losing speed? Would an adaptive number of classes \citep{si2013} match MICE's imputation accuracy?
 
-\paragraph{Reproducibility.} All code (R), Slurm scripts, result tables and figures are at \url{https://github.com/SelormB/natality-mnar-lcem}. The natality files are public and are downloaded by the repository's scripts; all random numbers use seed 100 as the base. The core functions are listed in the Appendix.
+\paragraph{Reproducibility.} All code (R), Slurm scripts, result tables and figures are at \url{https://github.com/SelormB/natality-mnar-lcem}. The natality files are public and are downloaded by the repository's scripts; all random numbers use seed 100 as the base. All additional results are in Appendix~A and the core functions in Appendix~B.
 
 \begin{singlespace}\small
 \begin{thebibliography}{19}
-\bibitem[Allman et~al.(2009)]{allman2009} Allman, E. S., Matias, C., and Rhodes, J. A. (2009). Identifiability of parameters in latent structure models with many observed variables. \emph{The Annals of Statistics}, 37(6A), 3099--3132.
 \bibitem[Chernozhukov et~al.(2018)]{chernozhukov2018} Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., and Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. \emph{The Econometrics Journal}, 21(1), C1--C68.
 \bibitem[Dempster et~al.(1977)]{dempster1977} Dempster, A. P., Laird, N. M., and Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. \emph{Journal of the Royal Statistical Society, Series B}, 39(1), 1--38.
-\bibitem[Friedman et~al.(2010)]{friedman2010} Friedman, J., Hastie, T., and Tibshirani, R. (2010). Regularization paths for generalized linear models via coordinate descent. \emph{Journal of Statistical Software}, 33(1), 1--22.
 \bibitem[Hinton et~al.(2015)]{hinton2015} Hinton, G., Vinyals, O., and Dean, J. (2015). Distilling the knowledge in a neural network. arXiv:1503.02531.
-\bibitem[King and Zeng(2001)]{king2001} King, G., and Zeng, L. (2001). Logistic regression in rare events data. \emph{Political Analysis}, 9(2), 137--163.
+\bibitem[Jung et~al.(2011)]{jung2011} Jung, H., Schafer, J. L., and Seo, B. (2011). A latent class selection model for nonignorably missing data. \emph{Computational Statistics \& Data Analysis}, 55(1), 802--812.
+\bibitem[Linero and Daniels(2018)]{linero2018} Linero, A. R., and Daniels, M. J. (2018). Bayesian approaches for missing not at random outcome data: The role of identifying restrictions. \emph{Statistical Science}, 33(2), 198--213.
 \bibitem[Little and Rubin(2019)]{littlerubin2019} Little, R. J. A., and Rubin, D. B. (2019). \emph{Statistical Analysis with Missing Data} (3rd ed.). Wiley.
 \bibitem[Meng(1994)]{meng1994} Meng, X.-L. (1994). Multiple-imputation inferences with uncongenial sources of input. \emph{Statistical Science}, 9(4), 538--558.
+\bibitem[Morris et~al.(2019)]{morris2019} Morris, T. P., White, I. R., and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. \emph{Statistics in Medicine}, 38(11), 2074--2102.
 \bibitem[National Center for Health Statistics(2025)]{nchs2025} National Center for Health Statistics. Natality public-use data files, 2016--2025. National Vital Statistics System, Centers for Disease Control and Prevention. \url{https://www.cdc.gov/nchs/data_access/vitalstatsonline.htm}
 \bibitem[Robins et~al.(1994)]{robins1994} Robins, J. M., Rotnitzky, A., and Zhao, L. P. (1994). Estimation of regression coefficients when some regressors are not always observed. \emph{Journal of the American Statistical Association}, 89(427), 846--866.
 \bibitem[Rubin(1987)]{rubin1987} Rubin, D. B. (1987). \emph{Multiple Imputation for Nonresponse in Surveys}. Wiley.
+\bibitem[Sadinle and Reiter(2017)]{sadinle2017} Sadinle, M., and Reiter, J. P. (2017). Itemwise conditionally independent nonresponse modelling for incomplete multivariate data. \emph{Biometrika}, 104(1), 207--220.
 \bibitem[Scharfstein et~al.(1999)]{scharfstein1999} Scharfstein, D. O., Rotnitzky, A., and Robins, J. M. (1999). Adjusting for nonignorable drop-out using semiparametric nonresponse models. \emph{Journal of the American Statistical Association}, 94(448), 1096--1120.
 \bibitem[Si and Reiter(2013)]{si2013} Si, Y., and Reiter, J. P. (2013). Nonparametric Bayesian multiple imputation for incomplete categorical variables in large-scale assessment surveys. \emph{Journal of Educational and Behavioral Statistics}, 38(5), 499--521.
 \bibitem[Tompsett et~al.(2018)]{tompsett2018} Tompsett, D. M., Leacy, F., Moreno-Betancur, M., Heron, J., and White, I. R. (2018). On the use of the not-at-random fully conditional specification (NARFCS) procedure in practice. \emph{Statistics in Medicine}, 37(15), 2338--2353.
@@ -254,12 +255,144 @@ This paper started with a practical question: when items on national birth recor
 \bibitem[VanderWeele and Ding(2017)]{vanderweele2017} VanderWeele, T. J., and Ding, P. (2017). Sensitivity analysis in observational research: introducing the E-value. \emph{Annals of Internal Medicine}, 167(4), 268--274.
 \bibitem[Varadhan and Roland(2008)]{varadhan2008} Varadhan, R., and Roland, C. (2008). Simple and globally convergent methods for accelerating the convergence of any EM algorithm. \emph{Scandinavian Journal of Statistics}, 35(2), 335--353.
 \bibitem[Vermunt et~al.(2008)]{vermunt2008} Vermunt, J. K., van Ginkel, J. R., van der Ark, L. A., and Sijtsma, K. (2008). Multiple imputation of incomplete categorical data using latent class analysis. \emph{Sociological Methodology}, 38(1), 369--397.
-\bibitem[Wright and Ziegler(2017)]{wright2017} Wright, M. N., and Ziegler, A. (2017). ranger: A fast implementation of random forests for high dimensional data in C++ and R. \emph{Journal of Statistical Software}, 77(1), 1--17.
 \end{thebibliography}
 \end{singlespace}
 \clearpage
 \appendix
-\section*{Appendix: core R code}
+\section*{Appendix A: Additional results}
+\addcontentsline{toc}{section}{Appendix A: Additional results}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}
+This appendix reports every result produced by the analysis; all tables are generated from the result files in the repository.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/fig2_em_vs_optim.pdf}
+\caption{Plain EM, SQUAREM and BFGS on a 500,000-birth subsample ($K=5$; means over two random starts): log-likelihood gap to the best optimum, iterations and computing time.}\label{fig:em}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth]{figures/fig3_choose_K.pdf}
+\caption{BIC (minus its minimum, thousands) by number of latent classes, for each gestational stratum.}\label{fig:K}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Full simulation results (200 replicates per scenario). Bias, empirical SD, mean model-based SE and RMSE of the risk difference ($\times1000$); coverage of 95\% intervals. True RD $=-0.03797$.}\label{tab:simfull}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Bias & Empirical SD & Mean SE & RMSE & Coverage\\
+\midrule\multicolumn{6}{l}{\textit{MCAR, $\times1$}}\\
+Oracle & 0.07 & 6.13 & 6.68 & 6.12 & 0.935\\
+Complete case & 0.20 & 6.48 & 6.90 & 6.47 & 0.945\\
+MICE & 0.09 & 6.19 & 6.70 & 6.17 & 0.935\\
+LC-EM, MAR & 0.06 & 6.19 & 6.70 & 6.17 & 0.935\\
+LC-EM, MNAR & 0.03 & 6.20 & 6.70 & 6.18 & 0.930\\
+\midrule\multicolumn{6}{l}{\textit{MCAR, $\times10$}}\\
+Oracle & 0.23 & 6.98 & 6.69 & 6.97 & 0.960\\
+Complete case & 0.03 & 9.89 & 9.62 & 9.87 & 0.945\\
+MICE & 0.22 & 7.18 & 6.89 & 7.16 & 0.950\\
+LC-EM, MAR & $-$0.10 & 7.39 & 6.90 & 7.37 & 0.945\\
+LC-EM, MNAR & $-$0.26 & 7.20 & 6.89 & 7.18 & 0.950\\
+\midrule\multicolumn{6}{l}{\textit{MAR, $\times1$}}\\
+Oracle & $-$0.86 & 6.80 & 6.68 & 6.84 & 0.930\\
+Complete case & 0.51 & 6.69 & 6.80 & 6.70 & 0.940\\
+MICE & $-$0.80 & 6.72 & 6.72 & 6.75 & 0.930\\
+LC-EM, MAR & $-$0.80 & 6.71 & 6.72 & 6.74 & 0.935\\
+LC-EM, MNAR & $-$0.79 & 6.77 & 6.72 & 6.80 & 0.930\\
+\midrule\multicolumn{6}{l}{\textit{MAR, $\times10$}}\\
+Oracle & $-$0.45 & 6.47 & 6.68 & 6.47 & 0.950\\
+Complete case & 10.97 & 8.49 & 8.18 & 13.86 & 0.750\\
+MICE & $-$0.52 & 6.67 & 7.04 & 6.68 & 0.955\\
+LC-EM, MAR & $-$0.84 & 6.57 & 7.04 & 6.60 & 0.955\\
+LC-EM, MNAR & $-$0.88 & 6.64 & 7.02 & 6.68 & 0.955\\
+\midrule\multicolumn{6}{l}{\textit{MNAR-cov, $\times1$}}\\
+Oracle & 0.55 & 6.80 & 6.71 & 6.80 & 0.945\\
+Complete case & 0.98 & 7.14 & 7.04 & 7.18 & 0.960\\
+MICE & 0.51 & 6.88 & 6.75 & 6.88 & 0.950\\
+LC-EM, MAR & 0.42 & 6.84 & 6.75 & 6.84 & 0.950\\
+LC-EM, MNAR & 0.44 & 6.87 & 6.76 & 6.87 & 0.945\\
+\midrule\multicolumn{6}{l}{\textit{MNAR-cov, $\times10$}}\\
+Oracle & $-$0.24 & 6.80 & 6.70 & 6.78 & 0.950\\
+Complete case & 1.52 & 10.56 & 10.45 & 10.64 & 0.960\\
+MICE & $-$1.08 & 7.24 & 7.10 & 7.30 & 0.955\\
+LC-EM, MAR & $-$1.44 & 7.14 & 7.10 & 7.27 & 0.955\\
+LC-EM, MNAR & $-$0.91 & 7.14 & 7.18 & 7.19 & 0.960\\
+\midrule\multicolumn{6}{l}{\textit{MNAR-smoking, $\times1$}}\\
+Oracle & $-$0.29 & 6.11 & 6.68 & 6.10 & 0.975\\
+Complete case & 2.71 & 6.57 & 6.80 & 7.10 & 0.935\\
+MICE & 1.33 & 6.26 & 6.73 & 6.39 & 0.970\\
+LC-EM, MAR & 1.30 & 6.27 & 6.73 & 6.38 & 0.970\\
+LC-EM, MNAR & $-$0.32 & 6.34 & 6.78 & 6.33 & 0.955\\
+\midrule\multicolumn{6}{l}{\textit{MNAR-smoking, $\times10$}}\\
+Oracle & $-$0.51 & 6.74 & 6.69 & 6.75 & 0.925\\
+Complete case & 18.40 & 8.73 & 8.15 & 20.36 & 0.395\\
+MICE & 10.26 & 7.56 & 7.14 & 12.73 & 0.715\\
+LC-EM, MAR & 9.61 & 7.42 & 7.14 & 12.13 & 0.720\\
+LC-EM, MNAR & $-$1.46 & 7.90 & 7.62 & 8.02 & 0.945\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{figures/fig6_masking.pdf}
+\caption{Masking validation: Brier-score improvement over mode imputation by item, random (A) and realistic (B) masking.}\label{fig:mask}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Effect of quitting smoking by the first trimester among 2,365,008 pre-pregnancy smokers, all values of $\delta$. Risks in percent.}\label{tab:causalfull}
+\begin{tabular}{lrrrllr}
+\toprule
+Method & $\delta$ & Risk, quit & Risk, continued & RD (95\% CI) & RR (95\% CI) & E-value\\
+\midrule\multicolumn{7}{l}{\textit{Preterm ($<37$ weeks)}}\\
+Complete case & -- & 8.60 & 10.94 & $-$0.0235 ($-$0.0247, $-$0.0222) & 0.786 (0.775, 0.796) & 1.86\\
+LC-EM & $-$1 & 10.03 & 12.82 & $-$0.0279 ($-$0.0290, $-$0.0267) & 0.783 (0.774, 0.791) & 1.87\\
+LC-EM & $-$0.5 & 9.91 & 12.81 & $-$0.0290 ($-$0.0302, $-$0.0279) & 0.773 (0.765, 0.782) & 1.91\\
+LC-EM & 0 & 9.82 & 12.78 & $-$0.0296 ($-$0.0308, $-$0.0285) & 0.768 (0.760, 0.777) & 1.93\\
+LC-EM & 0.5 & 9.79 & 12.75 & $-$0.0295 ($-$0.0307, $-$0.0284) & 0.768 (0.760, 0.777) & 1.93\\
+LC-EM & 1 & 9.78 & 12.72 & $-$0.0294 ($-$0.0306, $-$0.0282) & 0.769 (0.760, 0.778) & 1.93\\
+LC-EM & 2 & 9.82 & 12.70 & $-$0.0289 ($-$0.0300, $-$0.0277) & 0.773 (0.764, 0.782) & 1.91\\
+\midrule\multicolumn{7}{l}{\textit{Very preterm ($<32$ weeks)}}\\
+Complete case & -- & 1.10 & 1.53 & $-$0.0043 ($-$0.0048, $-$0.0038) & 0.718 (0.689, 0.748) & 2.13\\
+LC-EM & $-$1 & 1.57 & 2.02 & $-$0.0045 ($-$0.0050, $-$0.0040) & 0.778 (0.756, 0.802) & 1.89\\
+LC-EM & $-$0.5 & 1.53 & 2.03 & $-$0.0050 ($-$0.0055, $-$0.0044) & 0.754 (0.729, 0.780) & 1.98\\
+LC-EM & 0 & 1.49 & 2.03 & $-$0.0054 ($-$0.0059, $-$0.0049) & 0.734 (0.711, 0.757) & 2.07\\
+LC-EM & 0.5 & 1.47 & 2.03 & $-$0.0056 ($-$0.0061, $-$0.0051) & 0.724 (0.701, 0.747) & 2.11\\
+LC-EM & 1 & 1.46 & 2.02 & $-$0.0057 ($-$0.0061, $-$0.0052) & 0.720 (0.698, 0.743) & 2.12\\
+LC-EM & 2 & 1.45 & 2.02 & $-$0.0056 ($-$0.0061, $-$0.0051) & 0.721 (0.698, 0.744) & 2.12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Compact risk scores for very preterm birth, test years 2024--2025 (7,028,756 births; 26.8\% with a missing item). O/E: observed/expected cases; recall: share of cases in the top 5\% of predicted risk.}\label{tab:kdfull}
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Births & AUROC & AUPRC & O/E & Cal.\ slope & Recall & Terms\\
+\midrule
+Random forest (teacher) & All & 0.710 & 0.0382 & 0.980 & 0.98 & 0.232 & --\\
+Random forest (teacher) & Missing item & 0.707 & 0.0514 & 0.970 & 0.98 & 0.212 & --\\
+Plain lasso & All & 0.683 & 0.0313 & 0.973 & 1.18 & 0.184 & 19\\
+Plain lasso & Missing item & 0.666 & 0.0406 & 1.243 & 1.08 & 0.169 & 19\\
+Distilled lasso & All & 0.681 & 0.0303 & 1.000 & 1.24 & 0.174 & 17\\
+Distilled lasso & Missing item & 0.662 & 0.0390 & 1.277 & 1.13 & 0.162 & 17\\
+Class weights & All & 0.678 & 0.0299 & 0.026 & 1.42 & 0.182 & 16\\
+Class weights & Missing item & 0.660 & 0.0385 & 0.036 & 1.28 & 0.178 & 16\\
+Class weights + prior corr. & All & 0.678 & 0.0299 & 0.982 & 1.42 & 0.182 & 16\\
+Class weights + prior corr. & Missing item & 0.660 & 0.0385 & 1.260 & 1.28 & 0.178 & 16\\
+Oversampling $\times10$ + prior corr. & All & 0.681 & 0.0308 & 0.976 & 1.24 & 0.183 & 19\\
+Oversampling $\times10$ + prior corr. & Missing item & 0.663 & 0.0401 & 1.255 & 1.12 & 0.167 & 19\\
+Undersampling 10\% + prior corr. & All & 0.681 & 0.0308 & 0.976 & 1.24 & 0.183 & 19\\
+Undersampling 10\% + prior corr. & Missing item & 0.663 & 0.0400 & 1.254 & 1.13 & 0.168 & 19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.9\textwidth]{figures/fig7_distill.pdf}
+\caption{Compact risk scores: discrimination (A) and calibration (B), all test births and births with a missing item.}\label{fig:kd}
+\end{figure}
+
+\clearpage
+\section*{Appendix B: Core R code}
 The latent-class EM on compressed patterns, the SQUAREM accelerator and the tilted imputation (file \texttt{R/lcem.R}; the full pipeline, simulation and Slurm scripts are in the repository).
 \lstinputlisting[language=R,linerange={26-54,72-89,127-161}]{code/lcem.R}
 \end{document}

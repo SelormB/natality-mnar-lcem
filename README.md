@@ -54,7 +54,7 @@ This project builds and tests a latent-class multiple-imputation procedure that 
 - **Missing items on birth certificates are common and informative.** One in five births is incomplete on key items, and incomplete records are more often preterm (`results/02_missing_profile.txt`).
 - **The usual shortcuts are biased.** Complete-case analysis keeps a selectively lower-risk group. Imputation under missing at random (MAR) fails when blanks depend on the hidden value.
 - **MNAR sensitivity analysis is rarely run at registry scale.** Chained equations (MICE) can be extended to MNAR (Tompsett et al., 2018), but they are slow on tens of millions of records, and the conditional models need not agree with one joint distribution.
-- **Latent-class models suit many categorical items** (Vermunt et al., 2008; Si & Reiter, 2013), but how an MNAR tilt should enter a latent-class imputation, and whether it is correct, had not been worked out.
+- **Latent-class models suit many categorical items** (Vermunt et al., 2008; Si & Reiter, 2013), and latent-variable models for nonignorable categorical data exist (Jung et al., 2011; Sadinle & Reiter, 2017; Linero & Daniels, 2018). They are fitted by EM on individual records or by MCMC, and none has been run on a national registry; this project extends latent-class imputation to MNAR sensitivity analysis at that scale, with an explicit class-reweighting step.
 - **The substantive question matters.** Whether quitting smoking during pregnancy lowers preterm risk is estimated from these same incomplete records.
 
 ---
@@ -143,7 +143,7 @@ The procedure plugs in the MAR-fitted parameters. This is exact at δ = 0 and an
 
 - **Imputation:** M = 10 imputations, each refitting the stratified model to a Poisson bootstrap of the pattern counts (30 EM iterations from the full fit), so that parameter uncertainty is carried through (Rubin, 1987).
 - **Estimand:** risk difference (RD) and risk ratio (RR) of preterm (<37 weeks) and very preterm (<32 weeks) birth for quitting by the first trimester versus continuing, among women who smoked before pregnancy.
-- **Estimator:** AIPW (Robins et al., 1994) with five-fold cross-fitting (Chernozhukov et al., 2018); folds by multinomial thinning of the pattern counts; random-forest nuisance models (Wright & Ziegler, 2017).
+- **Estimator:** AIPW (Robins et al., 1994) with five-fold cross-fitting (Chernozhukov et al., 2018); folds by multinomial thinning of the pattern counts; random-forest nuisance models (R package `ranger`).
 - **Inference:** Rubin's rules across imputations; E-values for unmeasured confounding (VanderWeele & Ding, 2017).
 
 ### Masking validation
@@ -175,7 +175,7 @@ Fully synthetic; no real births are used.
 
 ### Compact risk scores (secondary)
 
-Very preterm birth (1.24%). A random forest (teacher; 300 trees on a random 25% of 2016–2022 births, isotonic calibration on 2023) was distilled (Hinton et al., 2015) into lasso scores with at most 20 terms (Friedman et al., 2010), with missing values as their own category. Compared with a lasso on the 0/1 outcome, class weights, and ×10 oversampling or 10% undersampling, each with intercept (prior) correction (King & Zeng, 2001). Tested on 2024–2025 births; paired bootstrap with 200 replicates.
+Very preterm birth (1.24%). A random forest (teacher; 300 trees on a random 25% of 2016–2022 births, isotonic calibration on 2023) was distilled (Hinton et al., 2015) into lasso scores with at most 20 terms, with missing values as their own category. Compared with a lasso on the 0/1 outcome, class weights, and ×10 oversampling or 10% undersampling, each with intercept (prior) correction. Tested on 2024–2025 births; paired bootstrap with 200 replicates.
 
 ---
 
@@ -407,25 +407,25 @@ Citation metadata are in [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite th
 
 ## References
 
-1. Allman, E. S., Matias, C., & Rhodes, J. A. (2009). Identifiability of parameters in latent structure models with many observed variables. *The Annals of Statistics*, 37(6A), 3099–3132.
-2. Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*, 21(1), C1–C68.
-3. Dempster, A. P., Laird, N. M., & Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. *Journal of the Royal Statistical Society: Series B*, 39(1), 1–38.
-4. Friedman, J., Hastie, T., & Tibshirani, R. (2010). Regularization paths for generalized linear models via coordinate descent. *Journal of Statistical Software*, 33(1), 1–22.
-5. Hinton, G., Vinyals, O., & Dean, J. (2015). Distilling the knowledge in a neural network. arXiv:1503.02531.
-6. King, G., & Zeng, L. (2001). Logistic regression in rare events data. *Political Analysis*, 9(2), 137–163.
-7. Little, R. J. A., & Rubin, D. B. (2019). *Statistical Analysis with Missing Data* (3rd ed.). Wiley.
-8. Meng, X.-L. (1994). Multiple-imputation inferences with uncongenial sources of input. *Statistical Science*, 9(4), 538–558.
+1. Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*, 21(1), C1–C68.
+2. Dempster, A. P., Laird, N. M., & Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. *Journal of the Royal Statistical Society: Series B*, 39(1), 1–38.
+3. Hinton, G., Vinyals, O., & Dean, J. (2015). Distilling the knowledge in a neural network. arXiv:1503.02531.
+4. Jung, H., Schafer, J. L., & Seo, B. (2011). A latent class selection model for nonignorably missing data. *Computational Statistics & Data Analysis*, 55(1), 802–812.
+5. Linero, A. R., & Daniels, M. J. (2018). Bayesian approaches for missing not at random outcome data: The role of identifying restrictions. *Statistical Science*, 33(2), 198–213.
+6. Little, R. J. A., & Rubin, D. B. (2019). *Statistical Analysis with Missing Data* (3rd ed.). Wiley.
+7. Meng, X.-L. (1994). Multiple-imputation inferences with uncongenial sources of input. *Statistical Science*, 9(4), 538–558.
+8. Morris, T. P., White, I. R., & Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. *Statistics in Medicine*, 38(11), 2074–2102.
 9. National Center for Health Statistics. (2025). Natality public-use data files, 2016–2025. National Vital Statistics System, Centers for Disease Control and Prevention.
 10. Robins, J. M., Rotnitzky, A., & Zhao, L. P. (1994). Estimation of regression coefficients when some regressors are not always observed. *Journal of the American Statistical Association*, 89(427), 846–866.
 11. Rubin, D. B. (1987). *Multiple Imputation for Nonresponse in Surveys*. Wiley.
-12. Scharfstein, D. O., Rotnitzky, A., & Robins, J. M. (1999). Adjusting for nonignorable drop-out using semiparametric nonresponse models. *Journal of the American Statistical Association*, 94(448), 1096–1120.
-13. Si, Y., & Reiter, J. P. (2013). Nonparametric Bayesian multiple imputation for incomplete categorical variables in large-scale assessment surveys. *Journal of Educational and Behavioral Statistics*, 38(5), 499–521. https://doi.org/10.3102/1076998613480394
-14. Tompsett, D. M., Leacy, F., Moreno-Betancur, M., Heron, J., & White, I. R. (2018). On the use of the not-at-random fully conditional specification (NARFCS) procedure in practice. *Statistics in Medicine*, 37(15), 2338–2353. https://doi.org/10.1002/sim.7643
-15. van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate imputation by chained equations in R. *Journal of Statistical Software*, 45(3), 1–67.
-16. VanderWeele, T. J., & Ding, P. (2017). Sensitivity analysis in observational research: introducing the E-value. *Annals of Internal Medicine*, 167(4), 268–274.
-17. Varadhan, R., & Roland, C. (2008). Simple and globally convergent methods for accelerating the convergence of any EM algorithm. *Scandinavian Journal of Statistics*, 35(2), 335–353. https://doi.org/10.1111/j.1467-9469.2007.00585.x
-18. Vermunt, J. K., van Ginkel, J. R., van der Ark, L. A., & Sijtsma, K. (2008). Multiple imputation of incomplete categorical data using latent class analysis. *Sociological Methodology*, 38(1), 369–397.
-19. Wright, M. N., & Ziegler, A. (2017). ranger: A fast implementation of random forests for high dimensional data in C++ and R. *Journal of Statistical Software*, 77(1), 1–17.
+12. Sadinle, M., & Reiter, J. P. (2017). Itemwise conditionally independent nonresponse modelling for incomplete multivariate data. *Biometrika*, 104(1), 207–220.
+13. Scharfstein, D. O., Rotnitzky, A., & Robins, J. M. (1999). Adjusting for nonignorable drop-out using semiparametric nonresponse models. *Journal of the American Statistical Association*, 94(448), 1096–1120.
+14. Si, Y., & Reiter, J. P. (2013). Nonparametric Bayesian multiple imputation for incomplete categorical variables in large-scale assessment surveys. *Journal of Educational and Behavioral Statistics*, 38(5), 499–521.
+15. Tompsett, D. M., Leacy, F., Moreno-Betancur, M., Heron, J., & White, I. R. (2018). On the use of the not-at-random fully conditional specification (NARFCS) procedure in practice. *Statistics in Medicine*, 37(15), 2338–2353.
+16. van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate imputation by chained equations in R. *Journal of Statistical Software*, 45(3), 1–67.
+17. VanderWeele, T. J., & Ding, P. (2017). Sensitivity analysis in observational research: introducing the E-value. *Annals of Internal Medicine*, 167(4), 268–274.
+18. Varadhan, R., & Roland, C. (2008). Simple and globally convergent methods for accelerating the convergence of any EM algorithm. *Scandinavian Journal of Statistics*, 35(2), 335–353.
+19. Vermunt, J. K., van Ginkel, J. R., van der Ark, L. A., & Sijtsma, K. (2008). Multiple imputation of incomplete categorical data using latent class analysis. *Sociological Methodology*, 38(1), 369–397.
 
 Software: R packages `data.table`, `ranger`, `glmnet`, `mice` and `nnet`.
 
