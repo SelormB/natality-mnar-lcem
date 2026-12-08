@@ -354,7 +354,7 @@ Everything runs from the job scripts in `slurm/`, written for CU Boulder Alpine.
 
 1. **Clone:**
    ```
-   git clone https://github.com/SelormB/natality-mnar-lcem.git /projects/$USER/natem
+   git clone https://github.com/SelormBuaka/natality-mnar-lcem.git /projects/$USER/natem
    ```
 2. **Software:** R 4.4 with `data.table`, `ranger`, `glmnet`, `mice` and `nnet`. Install `mice` once on the login node before the simulation (array tasks installing it at the same time can collide).
 3. **Run the stages in order:**
@@ -401,7 +401,7 @@ The seed is fixed (100) throughout; each simulation replicate derives its own se
 
 Citation metadata are in [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button).
 
-> Buaka, S. (2026). *Exponential tilting in latent-class multiple imputation: Missing-not-at-random sensitivity analysis for categorical data at census scale* [Computer software]. https://github.com/SelormB/natality-mnar-lcem
+> Buaka, S. (2026). *Exponential tilting in latent-class multiple imputation: Missing-not-at-random sensitivity analysis for categorical data at census scale* [Computer software]. https://github.com/SelormBuaka/natality-mnar-lcem
 
 ---
 
