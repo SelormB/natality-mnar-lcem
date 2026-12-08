@@ -4,7 +4,7 @@
 
 **Compute:** CU Boulder Alpine (RMACC), CPU nodes · **Language:** R 4.4 (`data.table`, `ranger`, `glmnet`, `mice`, `nnet`) · **Seed:** 100
 
-**Paper:** [`paper/main.pdf`](paper/main.pdf) (LaTeX source: [`paper/main.tex`](paper/main.tex))
+**Final report:** [`natality_final_report.pdf`](natality_final_report.pdf) (LaTeX source: [`paper/main.tex`](paper/main.tex))
 
 ---
 
